@@ -1,0 +1,39 @@
+# Thème de l'application. Règle de la formation : ce qui se règle ici n'a pas besoin de CSS,
+# et survit aux mises à jour de Streamlit.
+
+[theme]
+base = "light"
+primaryColor = "#4F46E5"                # indigo : boutons, liens, sélection
+backgroundColor = "#F8FAFC"             # fond de la page
+secondaryBackgroundColor = "#EEF2FF"    # champs de saisie (indigo très clair)
+textColor = "#1E293B"
+borderColor = "#E2E8F0"
+font = "sans serif"
+baseRadius = "0.6rem"
+showWidgetBorder = true
+headingFontWeights = 600
+headingFontSizes = ["2.2rem", "1.6rem", "1.15rem"]   # titre de page, h2, titres des blocs
+metricValueFontSize = "1.8rem"
+dataframeHeaderBackgroundColor = "#EEF2FF"
+# Les couleurs des catégories sont dans interface/reglages.py (un seul endroit).
+
+# La barre latérale en bleu nuit : elle encadre la page sans la charger
+[theme.sidebar]
+backgroundColor = "#1E1B4B"
+secondaryBackgroundColor = "#312E81"
+textColor = "#E0E7FF"
+primaryColor = "#A5B4FC"
+borderColor = "#312E81"
+
+[server]
+# Sécurité : l'application n'est visible que sur CET ordinateur, pas par les autres
+# appareils du même Wi-Fi. Vos dépenses restent privées.
+address = "localhost"
+maxUploadSize = 5                       # un CSV de dépenses ne dépasse jamais 5 Mo
+enableXsrfProtection = true             # protège les formulaires (déjà le réglage par défaut)
+
+[client]
+toolbarMode = "minimal"                 # cache le bouton « Deploy »
+
+[browser]
+gatherUsageStats = false
