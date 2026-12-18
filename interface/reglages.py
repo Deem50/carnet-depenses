@@ -15,7 +15,7 @@ PAGE_CONFIG = {
     "layout": "wide",
     "initial_sidebar_state": "expanded",
     "menu_items": {
-        "About": "Carnet de dépenses — projet d'Initiation Python (M1). "
+        "About": "Carnet de dépenses — suivi de dépenses personnel. "
                  "Les données sont enregistrées dans le dossier donnees/.",
     },
 }

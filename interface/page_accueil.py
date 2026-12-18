@@ -6,9 +6,12 @@ import streamlit as st
 
 from affichage import euros, nom_court_du_mois, nom_du_mois, nom_du_mois_seul
 from carnet import ErreurCarnet, mois_precedent
-from interface.composants import st_barres_par_categorie, st_entete, st_repartition, st_tableau_depenses
+from interface.composants import (regrouper_par_periode, st_barres_par_categorie, st_entete, st_repartition,
+                                  st_tableau_depenses)
 from interface.etat import carnet_actuel, enregistrer
 from interface.exemples import creer_exemples
+from interface.filtre import (appliquer_filtre, creer_filtre, lire_filtre, lire_version, prendre_en_compte,
+                              st_bandeau_filtre)
 from interface.reglages import HAUTEUR_CARTE, NOMBRE_DERNIERES
 
 
@@ -75,55 +78,99 @@ def afficher_indicateurs(carnet, mois):
                        icon=":material/trending_up:")
 
 
-def afficher_evolution(carnet):
+def afficher_evolution(carnet, filtre):
     with st.container(border=True):
         st.subheader(":blue[:material/bar_chart:] Évolution des dépenses")
         mode = st.segmented_control("Affichage", ["Par jour", "Par mois"], default="Par jour",
                                     required=True, label_visibility="collapsed")
+        categorie_active = None
+        if filtre is not None:
+            categorie_active = filtre["categorie"]
+        cle = f"evolution_{mode}_{lire_version()}"
         if mode == "Par jour":
-            afficher_evolution_par_jour(carnet)
+            clic = afficher_evolution_par_jour(carnet, cle, categorie_active)
         else:
-            afficher_evolution_par_mois(carnet)
+            clic = afficher_evolution_par_mois(carnet, cle, categorie_active)
+
+    # Un clic sur un morceau de barre devient le filtre de toute la page
+    nouveau = None
+    if clic is not None:
+        nouveau = creer_filtre(clic["Catégorie"], clic["Début"], clic["Fin"],
+                               f"{clic['Catégorie']} · {clic['Période']}")
+    prendre_en_compte(cle, nouveau)
 
 
-def afficher_evolution_par_jour(carnet):
+def nommer_jour(depense):
+    """Pour regrouper par jour : ('05/12', début, fin)."""
+    return date.fromisoformat(depense.date).strftime("%d/%m"), depense.date, depense.date
+
+
+def nommer_mois(depense):
+    """Pour regrouper par mois : ('déc. 26', premier jour, dernier jour possible)."""
+    mois = depense.date[:7]
+    return nom_court_du_mois(mois), mois + "-01", mois + "-31"
+
+
+def afficher_evolution_par_jour(carnet, cle, categorie_active=None):
     """Les 30 jours qui finissent à la dernière dépense, une couleur par catégorie."""
     fin = date.fromisoformat(carnet.recentes(1)[0].date)
     debut = fin - timedelta(days=29)
     jours = []
     for ecart in range(29, -1, -1):
         jours.append((fin - timedelta(days=ecart)).strftime("%d/%m"))     # '17/12'
-    lignes = []
-    for depense in carnet.filtrer(date_debut=debut.isoformat(), date_fin=fin.isoformat()):
-        jour = date.fromisoformat(depense.date).strftime("%d/%m")
-        lignes.append({"Jour": jour, "Catégorie": depense.categorie, "Montant": depense.montant})
-    st_barres_par_categorie(lignes, "Jour", jours)
+    depenses = carnet.filtrer(date_debut=debut.isoformat(), date_fin=fin.isoformat())
+    lignes = regrouper_par_periode(depenses, nommer_jour)
+    return st_barres_par_categorie(lignes, jours, cle, categorie_active)
 
 
-def afficher_evolution_par_mois(carnet):
+def afficher_evolution_par_mois(carnet, cle, categorie_active=None):
     """Une barre par mois, une couleur par catégorie."""
     mois_affiches = []
-    lignes = []
-    for depense in carnet:
-        lignes.append({"Mois": nom_court_du_mois(depense.date[:7]), "Catégorie": depense.categorie,
-                       "Montant": depense.montant})
     for mois in carnet.total_par_mois():                             # déjà trié par date
         mois_affiches.append(nom_court_du_mois(mois))
-    st_barres_par_categorie(lignes, "Mois", mois_affiches)
+    lignes = regrouper_par_periode(carnet, nommer_mois)
+    return st_barres_par_categorie(lignes, mois_affiches, cle, categorie_active)
 
 
-def afficher_repartition(carnet):
+def afficher_repartition(carnet, filtre):
     with st.container(border=True):
         st.subheader(":violet[:material/donut_large:] Répartition par catégorie")
-        periode = st.segmented_control("Période", ["Ce mois", "Cette année", "Tout"],
-                                       default="Cette année", required=True,
-                                       label_visibility="collapsed")
-        selection = calculer_periode(carnet, periode)
+        if filtre is not None and filtre["debut"] is not None:
+            # On a cliqué sur un jour ou un mois : la répartition suit cette période
+            periode = filtre["description"].split(" · ")[-1]
+            selection = carnet.filtrer(date_debut=filtre["debut"], date_fin=filtre["fin"])
+            st.caption(f"Période sélectionnée : **{periode}**")
+        else:
+            periode = st.segmented_control("Période", ["Ce mois", "Cette année", "Tout"],
+                                           default="Cette année", required=True,
+                                           label_visibility="collapsed")
+            selection = calculer_periode(carnet, periode)
+
         if len(selection) == 0:
             st.caption("Aucune dépense sur cette période.")
-        else:
-            st_repartition(selection)
-            st.caption(f"Total de la période : **{euros(selection.calculer_total())}**")
+            return
+        # La période fait partie de la clé : un tableau qui change de contenu repart sans sélection
+        cle = f"repartition_{periode}_{lire_version()}"
+        categorie = st_repartition(selection, cle=cle)
+        st.caption(f"Total de la période : **{euros(selection.calculer_total())}**")
+
+    # Un clic sur une catégorie du tableau devient le filtre de toute la page
+    nouveau = None
+    if categorie is not None:
+        nouveau = creer_filtre(categorie, description=categorie)
+    prendre_en_compte(cle, nouveau)
+
+
+def afficher_dernieres(carnet, filtre):
+    with st.container(border=True):
+        if filtre is None:
+            st.subheader(":green[:material/receipt_long:] Dernières dépenses")
+            st_tableau_depenses(carnet.recentes(NOMBRE_DERNIERES))
+            return
+        selection = appliquer_filtre(carnet, filtre)
+        st.subheader(f":green[:material/receipt_long:] {filtre['description']}")
+        st.caption(f"{len(selection)} dépense(s) · {euros(selection.calculer_total())}")
+        st_tableau_depenses(selection.recentes(len(selection)), hauteur=300)
 
 
 def afficher_budget(carnet, mois):
@@ -171,16 +218,17 @@ def afficher_accueil():
 
     afficher_indicateurs(carnet, mois)
 
-    gauche, droite = st.columns([3, 2])
-    with gauche:
-        afficher_evolution(carnet)
-    with droite:
-        afficher_repartition(carnet)
+    filtre = lire_filtre()                  # le clic sur un graphique, partagé par tous les blocs
+    st_bandeau_filtre()
 
     gauche, droite = st.columns([3, 2])
     with gauche:
-        with st.container(border=True):
-            st.subheader(":green[:material/receipt_long:] Dernières dépenses")
-            st_tableau_depenses(carnet.recentes(NOMBRE_DERNIERES))
+        afficher_evolution(carnet, filtre)
+    with droite:
+        afficher_repartition(carnet, filtre)
+
+    gauche, droite = st.columns([3, 2])
+    with gauche:
+        afficher_dernieres(carnet, filtre)
     with droite:
         afficher_budget(carnet, mois)

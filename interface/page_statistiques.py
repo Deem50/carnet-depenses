@@ -63,4 +63,4 @@ def afficher_statistiques():
 
     with st.container(border=True):
         st.subheader(":green[:material/calendar_month:] Mois par mois")
-        afficher_evolution_par_mois(carnet)
+        afficher_evolution_par_mois(carnet, cle="statistiques_mois")

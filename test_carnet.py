@@ -3,7 +3,7 @@ test_carnet.py — Les tests automatiques du carnet.
 
 Lancer :   python test_carnet.py
 
-D'abord verifier(), le test demandé aux TP 4 et 5 (✅ OK ou ❌ ÉCART), puis des tests
+D'abord verifier(), le test de sauvegarde puis rechargement (✅ OK ou ❌ ÉCART), puis des tests
 plus complets qui affichent « OK » chacun. Ils écrivent dans un dossier temporaire :
 vos vraies données ne sont jamais touchées.
 """
@@ -109,7 +109,7 @@ def test_calculs():
 
 
 def test_deux_carnets_independants():
-    """Exercice 3 du TP 5 : chaque carnet a SA liste."""
+    """Chaque carnet a SA liste : ajouter dans l'un ne touche pas l'autre."""
     a = Carnet()
     b = Carnet()
     a.ajouter("Pain", "Courses", 1.20)

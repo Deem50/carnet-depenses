@@ -1,6 +1,6 @@
 # Carnet de dépenses
 
-Projet individuel d'Initiation Python (M1). Un carnet de dépenses en menu texte et en
+Un carnet de dépenses en menu texte et en
 interface graphique Streamlit, qui sauvegarde automatiquement vos données.
 
 ## 1. Lancer le programme
@@ -43,7 +43,9 @@ Pour arrêter l'application : **Ctrl + C** dans le terminal.
   graphiques en couleur (une couleur par catégorie), menu rangé par sections
 - **Modifier une dépense** directement dans le tableau du carnet (date, catégorie, libellé, montant),
   avec la même vérification que pour un ajout (`Carnet.modifier()`)
-- **Analyse par catégorie** : cliquer sur une barre du graphique affiche le détail de la catégorie
+- **Graphiques reliés entre eux (filtrage croisé)** : sur la Vue d'ensemble, cliquer sur un morceau
+  de barre (une catégorie un jour donné) ou sur une catégorie du tableau filtre toute la page ;
+  dans Statistiques, cliquer sur une catégorie affiche son détail
 - **Confirmation** dans une fenêtre avant de supprimer une dépense ou de vider le carnet
 - **Gestion avancée des exceptions** : mes propres erreurs (`SaisieInvalide`, `NumeroInexistant`)
   avec des messages qui disent quoi corriger, et un fichier abîmé copié de côté au lieu d'être écrasé
@@ -52,7 +54,7 @@ Pour arrêter l'application : **Ctrl + C** dans le terminal.
 - **Un test automatique** : `verifier()` sauvegarde, recharge dans un nouveau carnet et compare
   les totaux (✅ OK ou ❌ ÉCART), suivi d'autres tests
 
-**Organisation des fichiers** — celle du TP 5 : un fichier, une responsabilité
+**Organisation des fichiers** — un fichier, une responsabilité
 
 | Fichier | Rôle |
 |---|---|
@@ -81,6 +83,7 @@ l'est pour les deux. L'interface n'utilise que des composants de Streamlit (`st.
 | un nouveau choix du menu texte | une fonction et un `elif` dans `main.py` |
 | une question de plus pour l'assistant | une fonction `reponse_xxx` et une ligne dans `SUJETS` (`assistant.py`) |
 | d'autres données d'exemple | les deux listes de `interface/exemples.py` |
+| relier un nouveau graphique aux autres | appeler `prendre_en_compte()` et lire `lire_filtre()` (`interface/filtre.py`) |
 | les couleurs de l'interface | `.streamlit/config.toml` |
 
 **Sécurité**

@@ -1,4 +1,4 @@
-# Thème de l'application. Règle de la formation : ce qui se règle ici n'a pas besoin de CSS,
+# Thème de l'application. Ce qui se règle ici n'a pas besoin de CSS,
 # et survit aux mises à jour de Streamlit.
 
 [theme]

@@ -1,5 +1,5 @@
 """
-carnet.py — Les classes du projet : Depense et Carnet (séance 5).
+carnet.py — Les classes du projet : Depense et Carnet.
 
 - Depense : un @dataclass, car elle porte surtout des DONNÉES.
 - Carnet  : une classe classique, car elle FAIT des choses (ajouter, calculer, sauvegarder…).
@@ -304,7 +304,7 @@ class Carnet:
         """Les dépenses les plus chères, de la plus chère à la moins chère."""
         return sorted(self.depenses, key=montant_de, reverse=True)[:nombre]
 
-    # --- Fichiers : JSON pour sauvegarder (séance 4) ---
+    # --- Fichiers : JSON pour sauvegarder ---
 
     def sauvegarder(self, chemin=FICHIER_JSON, chemin_budget=FICHIER_BUDGET):
         """Écrit les dépenses et le budget en JSON. Crée le dossier s'il n'existe pas.
@@ -346,7 +346,7 @@ class Carnet:
         if abimees > 0:
             copier_de_cote(chemin)
 
-    # --- Fichiers : CSV pour exporter (séance 4) ---
+    # --- Fichiers : CSV pour exporter ---
 
     def exporter_csv(self, chemin=FICHIER_CSV):
         """Écrit le CSV (séparateur « ; » pour Excel en français) et renvoie son chemin.

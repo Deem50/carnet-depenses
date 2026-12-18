@@ -21,7 +21,7 @@ MENU = [
 
 
 # ----------------------------------------------------------------------------
-# Les saisies robustes (séance 3) : elles redemandent tant que la réponse est invalide
+# Les saisies robustes : elles redemandent tant que la réponse est invalide
 # ----------------------------------------------------------------------------
 
 def demander_libelle():
