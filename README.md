@@ -1,7 +1,16 @@
 # Carnet de dépenses
 
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-automatiques-2ea44f)
+
 Un carnet de dépenses en menu texte et en
 interface graphique Streamlit, qui sauvegarde automatiquement vos données.
+
+**Points clés** : programmation orientée objet (`@dataclass`), interface Streamlit avec graphiques
+reliés entre eux, import/export CSV compatible Excel, validation centralisée des saisies et tests automatiques.
+
+<!-- Ajoute ici une capture de l'interface : ![Aperçu de l'application](docs/apercu.png) -->
 
 ## 1. Lancer le programme
 
@@ -24,7 +33,7 @@ Pour arrêter l'application : **Ctrl + C** dans le terminal.
 
 ## 2. Ce que fait le programme
 
-**Les 8 fonctionnalités demandées**
+**Fonctionnalités principales**
 
 1. Ajouter une dépense (libellé, catégorie, montant, date)
 2. Afficher le carnet, numéroté et lisible
@@ -35,7 +44,7 @@ Pour arrêter l'application : **Ctrl + C** dans le terminal.
 7. Exporter en CSV (séparateur `;`, s'ouvre dans Excel)
 8. Un menu qui tourne jusqu'à ce qu'on quitte (menu texte, ou barre latérale Streamlit)
 
-**Les bonus**
+**Pour aller plus loin**
 
 - **Une classe pour structurer le carnet** : `Depense` (un `@dataclass`) et `Carnet`,
   avec `len(carnet)`, `for d in carnet` et `print(carnet)` (méthodes `__len__`, `__iter__`, `__str__`)
@@ -63,7 +72,7 @@ Pour arrêter l'application : **Ctrl + C** dans le terminal.
 | `main.py` | le menu et les saisies robustes, dans `main()` sous `if __name__ == "__main__":` |
 | `assistant.py` | le chatbot : des règles à mots-clés, sans internet ni clé d'API |
 | `test_carnet.py` | les tests automatiques |
-| `app.py` | lance l'interface Streamlit (bonus) : configuration, menu, page choisie |
+| `app.py` | lance l'interface Streamlit : configuration, menu, page choisie |
 | `interface/` | une page par fichier `page_xxx.py`, les composants communs (`composants.py`), les réglages et couleurs (`reglages.py`), les données d'exemple (`exemples.py`) |
 | `.streamlit/config.toml` | le thème (couleurs, police) et les réglages de sécurité du serveur |
 | `donnees/` | créé automatiquement : `depenses.json`, `budget.json`, l'export CSV |
@@ -100,7 +109,7 @@ l'est pour les deux. L'interface n'utilise que des composants de Streamlit (`st.
   pas par les autres appareils du même Wi-Fi. Aucun texte saisi n'est interprété comme du code
   (pas de HTML dans l'interface, pas d'`eval`).
 
-## 3. Deux choix que j'ai faits
+## 3. Choix techniques
 
 **Un carnet qui est un objet, et des fichiers séparés.** Au départ, mon carnet était une liste
 de dictionnaires, et toutes mes fonctions recevaient `carnet` en paramètre. Je l'ai transformé
