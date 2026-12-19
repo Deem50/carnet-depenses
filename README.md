@@ -10,7 +10,13 @@ interface graphique Streamlit, qui sauvegarde automatiquement vos données.
 **Points clés** : programmation orientée objet (`@dataclass`), interface Streamlit avec graphiques
 reliés entre eux, import/export CSV compatible Excel, validation centralisée des saisies et tests automatiques.
 
-<!-- Ajoute ici une capture de l'interface : ![Aperçu de l'application](docs/apercu.png) -->
+### Aperçu
+
+![Vue d'ensemble : indicateurs du mois, évolution des dépenses et répartition par catégorie](docs/apercu_vue_ensemble.png)
+
+![Statistiques : dépenses par catégorie et plus grosses dépenses](docs/apercu_statistiques.png)
+
+*Captures réalisées avec les données d'exemple intégrées à l'application.*
 
 ## 1. Lancer le programme
 
